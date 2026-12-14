@@ -1,0 +1,52 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam classBackgroundColor #F6FAFA
+skinparam classBorderColor #16746D
+skinparam ArrowColor #32496A
+hide empty methods
+hide empty fields
+title WEConnect — Règles, exécutions et notifications
+
+class Rule {
+  enabled : Boolean
+  cooldown_seconds : int
+  last_match : Boolean
+}
+class RuleTrigger
+class RuleCondition
+class RuleAction
+class RuleExecution {
+  event_id : UUID
+  outcome : TRIGGERED ou COOLDOWN
+}
+class ActionExecution
+class Notification {
+  created_at : UTC
+  read_at : UTC
+}
+class NotificationDelivery {
+  channel : IN_APP ou EMAIL
+  status : String
+  attempts : int
+}
+
+Rule "1" *-- "1" RuleTrigger
+Rule "1" *-- "1..*" RuleCondition
+Rule "1" *-- "1..*" RuleAction
+Rule "1" -- "0..*" RuleExecution
+RuleExecution "1" *-- "0..*" ActionExecution
+ActionExecution "1" -- "0..1" Notification
+Notification "1" *-- "1..*" NotificationDelivery
+
+note right of RuleTrigger
+  Référence un équipement
+  et sa définition de mesure.
+end note
+note left of ActionExecution
+  Une action commande enregistre
+  l’identifiant de la commande.
+  Le résultat est lu dans son historique.
+end note
+@enduml

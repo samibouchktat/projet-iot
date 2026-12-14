@@ -1,0 +1,25 @@
+
+.rule-heading { display: flex; align-items: flex-start; gap: .8rem; }
+.rule-heading p { font-size: .89rem; margin-top: .22rem; }
+.trigger-card { border-color: #a9d3cb; box-shadow: inset .2rem 0 #39a99b, var(--wc-shadow); }
+.rule-search { position: relative; }
+.rule-search > i {
+  position: absolute; top: 50%; left: .8rem; transform: translateY(-50%); color: var(--wc-muted); pointer-events: none;
+}
+.rule-search input { padding-inline: 2.2rem 2.9rem; }
+.rule-search input::-webkit-search-cancel-button { appearance: none; }
+.rule-search button {
+  position: absolute; inset: .25rem .25rem .25rem auto; width: 2.2rem; border-radius: .35rem;
+  color: var(--wc-muted); cursor: pointer;
+}
+.rule-search button:hover { background: #e7f2f2; }
+.rule-source-status { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; color: var(--wc-muted); font-size: .84rem; }
+.rule-source-status:empty { display: none; }
+.rule-retry { text-decoration: underline; color: var(--wc-teal); cursor: pointer; }
+.rule-trigger-fields { padding-top: .9rem; border-top: 1px solid var(--wc-line); }
+.rule-trigger-fields > .field { align-content: start; }
+.field select:disabled { background: #edf2f6; color: #52657a; cursor: default; opacity: 1; }
+.rule-form-actions { padding-block: .85rem; }
+
+
+.rule-threshold { grid-column: 1 / -1; min-width: 0; }

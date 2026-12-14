@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam componentBackgroundColor #E9F5F3
+skinparam componentBorderColor #16746D
+skinparam databaseBackgroundColor #F2F5FA
+skinparam databaseBorderColor #33486B
+skinparam ArrowColor #32496A
+top to bottom direction
+title WEConnect — Architecture déployée
+
+actor "Utilisateur\nADMIN ou CLIENT" as User
+component "Équipement HTTP" as HttpDevice
+component "Équipement MQTT" as MqttDevice
+
+rectangle "Docker Compose" {
+  component "Console Angular\net Nginx" as Front
+  package "Monolithe modulaire FastAPI" {
+    component "Core API\nREST et WebSocket" as Core
+    component "Core Worker\nTélémétrie, règles, commandes et SMTP" as Worker
+  }
+  component "Protocol Gateway\nRegistry et SDK" as Gateway
+  component "Mosquitto\nACL par équipement" as Broker
+  database "PostgreSQL\nDonnées métier et outbox" as DB
+  queue "Redis Streams\nÉvénements et commandes" as Redis
+  component "Mailpit\nSMTP de recette" as Mail
+}
+
+User --> Front : Console locale
+HttpDevice --> Front : HTTP IoT
+MqttDevice <--> Broker : MQTT QoS 1
+Front --> Core : REST et WebSocket
+Front --> Gateway : HTTP IoT
+Broker <--> Gateway : Télémétrie et commandes
+Broker ..> Core : Autorisation interne
+Gateway <..> Core : API interne et catalogue
+Core --> DB
+Worker --> DB
+Core <--> Redis : Tickets et événements
+Worker <--> Redis : Consommation et publication
+Gateway <--> Redis : Collecte, commandes et ACK
+Worker --> Mail : SMTP
+@enduml

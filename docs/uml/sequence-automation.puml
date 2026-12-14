@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ParticipantBackgroundColor #E9F5F3
+skinparam ParticipantBorderColor #16746D
+skinparam ArrowColor #32496A
+hide footbox
+title WEConnect — De l’humidité mesurée à la commande confirmée
+
+participant "Capteur de serre\nMQTT" as Sensor
+participant "Mosquitto" as Broker
+participant "Protocol Gateway" as Gateway
+queue "Redis Streams" as Streams
+participant "Core Worker" as Worker
+database "PostgreSQL" as DB
+participant "Prise HTTP" as Socket
+participant "Mailpit" as Mail
+participant "Core API\net console" as UI
+
+Sensor -> Broker : Publier humidite_sol = 18
+Broker -> Gateway : Transmettre le message authentifié
+Gateway -> Streams : iot.ingress / telemetry.received
+Worker -> Streams : Lire l’événement
+Worker -> DB : Valider le profil, stocker la mesure et l’outbox
+Worker -> Streams : core.events / telemetry.validated
+Worker -> DB : Évaluer la règle humidite_sol < 30
+
+alt Premier franchissement éligible
+  Worker -> DB : Enregistrer une exécution et trois actions
+  Worker -> Streams : iot.commands / command.requested
+  Worker -> Streams : Alerte interne et signal de livraison SMTP
+  Gateway -> Streams : Lire la commande
+  Socket -> Gateway : GET /iot/v1/commands
+  Gateway --> Socket : set_power(enabled=true)
+  Socket -> Socket : Appliquer une fois pour cet UUID
+  Socket -> Gateway : POST /iot/v1/commands/{id}/ack
+  Gateway -> Streams : iot.acks / command.acknowledged
+  Worker -> DB : Enregistrer SUCCEEDED sur ACK valide
+  Worker -> Mail : Soumettre l’e-mail à l’adresse attestée
+  Worker -> DB : Enregistrer le résultat SMTP
+  UI -> Streams : Recevoir les événements de mise à jour
+  UI -> DB : Lire les résultats pour le propriétaire
+else La condition reste vraie
+  Worker -> DB : Conserver l’état de la règle
+end
+@enduml

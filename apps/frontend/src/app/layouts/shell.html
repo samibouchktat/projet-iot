@@ -1,0 +1,61 @@
+<a class="skip-link" href="#main-content" (click)="$event.preventDefault(); content.focus()">Aller au contenu</a>
+<div class="console-shell">
+  @if (identity.account(); as account) {
+    <aside class="console-sidebar" (keydown.escape)="closeMenu(menuButton)">
+      <div class="sidebar-heading">
+        <a class="console-brand" routerLink="/espace" (click)="closeMenu(content)">
+          <img src="/favicon.svg" alt="" width="40" height="40">
+          <span>WE<span class="brand-accent">Connect</span><small>Console IoT</small></span>
+        </a>
+        <button #menuButton type="button" class="menu-toggle" aria-controls="console-navigation"
+                [attr.aria-expanded]="menuOpen()" [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+                (click)="menuOpen.update(open => !open)">
+          <i class="pi" [class.pi-bars]="!menuOpen()" [class.pi-times]="menuOpen()" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="console-navigation" class="sidebar-content" [class.is-open]="menuOpen()">
+        <nav aria-label="Navigation principale">
+          @for (group of account.role === 'ADMIN' ? adminGroups : clientGroups; track group.label) {
+            <div class="nav-group">
+              <p class="nav-group-label">{{ group.label }}</p>
+              @for (link of group.links; track link.path) {
+                <a class="console-nav-link" [routerLink]="link.path" routerLinkActive="active"
+                   ariaCurrentWhenActive="page" (click)="closeMenu(content)">
+                  <i [class]="'pi pi-' + link.icon" aria-hidden="true"></i><span>{{ link.label }}</span>
+                </a>
+              }
+            </div>
+          }
+        </nav>
+        <div class="sidebar-account">
+          <a class="account-link" routerLink="/mon-compte" routerLinkActive="active"
+             ariaCurrentWhenActive="page" (click)="closeMenu(content)">
+            <span class="account-avatar" aria-hidden="true">{{ account.first_name.slice(0, 1) }}{{ account.last_name.slice(0, 1) }}</span>
+            <span class="account-label">
+              <strong>{{ account.first_name }} {{ account.last_name }}</strong>
+              <small>Mon compte</small>
+            </span>
+          </a>
+          <button type="button" class="nav-logout" aria-label="Se déconnecter" title="Se déconnecter"
+                  [disabled]="loggingOut()" (click)="logout()">
+            <i class="pi pi-sign-out" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+  }
+  <div class="console-body">
+    <header class="console-topbar">
+      <div class="console-location">
+        <i class="pi pi-th-large" aria-hidden="true"></i>
+        <a routerLink="/espace">{{ identity.account()?.role === 'ADMIN' ? 'Administration' : 'Espace client' }}</a>
+        <i class="pi pi-angle-right" aria-hidden="true"></i>
+        <span>{{ title() }}</span>
+      </div>
+    </header>
+    <main #content id="main-content" tabindex="-1">
+      @if (logoutError()) { <p class="feedback error mx-5 mt-4" role="alert">{{ logoutError() }}</p> }
+      <router-outlet />
+    </main>
+  </div>
+</div>

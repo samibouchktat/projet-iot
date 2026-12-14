@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam usecaseBackgroundColor #E9F5F3
+skinparam usecaseBorderColor #16746D
+skinparam ArrowColor #32496A
+left to right direction
+title WEConnect — Cas d’utilisation du MVP
+
+actor Administrateur as Admin
+actor Client
+actor "Équipement HTTP ou MQTT" as Device
+actor "Serveur SMTP" as Smtp
+
+rectangle WEConnect {
+  usecase "Se connecter et gérer\nson compte" as Identity
+  usecase "Gérer les comptes clients\net les profils publics" as AdminResources
+  usecase "Superviser services, protocoles,\nactivités et livraisons" as Supervision
+  usecase "Gérer ses équipements\net ses profils privés" as Own
+  usecase "Composer ses tableaux de bord\net consulter ses mesures" as Dashboard
+  usecase "Envoyer une commande\net suivre son résultat" as Command
+  usecase "Configurer, simuler et\nactiver une règle" as Rule
+  usecase "Consulter ses notifications" as Inbox
+  usecase "Émettre des mesures et\nconfirmer une commande" as Transport
+  usecase "Soumettre un e-mail de règle" as Send
+}
+
+Admin -- Identity
+Admin -- AdminResources
+Admin -- Supervision
+Client -- Identity
+Client -- Own
+Client -- Dashboard
+Client -- Command
+Client -- Rule
+Client -- Inbox
+Transport -- Device
+Send -- Smtp
+@enduml

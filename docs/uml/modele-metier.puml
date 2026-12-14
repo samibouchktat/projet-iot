@@ -1,0 +1,49 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam classBackgroundColor #F6FAFA
+skinparam classBorderColor #16746D
+skinparam ArrowColor #32496A
+hide empty methods
+hide empty fields
+title WEConnect — Équipements, mesures et pilotage
+
+class User
+class DeviceProfile {
+  family_id : UUID
+  version : int
+  visibility : PUBLIC ou PRIVATE
+}
+class Device
+class TelemetryDefinition
+class CommandDefinition
+class TelemetryRecord {
+  event_id : UUID
+  measured_at : UTC
+  received_at : UTC
+  value : JSONB
+}
+class Command {
+  command_key : String
+  status : CommandState
+  source : MANUAL ou AUTOMATION
+  expires_at : UTC
+}
+class Dashboard
+class Widget
+class WidgetBinding
+
+User "1" -- "0..*" Device : possède
+User "1" -- "0..*" Dashboard
+DeviceProfile "1" -- "0..*" Device : version utilisée
+DeviceProfile "1" *-- "0..*" TelemetryDefinition
+DeviceProfile "1" *-- "0..*" CommandDefinition
+Device "1" -- "0..*" TelemetryRecord
+TelemetryDefinition "1" -- "0..*" TelemetryRecord
+Device "1" -- "0..*" Command
+Command ..> CommandDefinition : à la création
+Dashboard "1" *-- "0..*" Widget
+Widget "1" *-- "0..*" WidgetBinding
+WidgetBinding --> Device : source
+@enduml
